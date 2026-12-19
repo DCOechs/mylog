@@ -8,6 +8,7 @@ from sqlcipher3 import Connection
 from wcwidth import wrap
 
 from . import log_store
+from .dates import parse_lookback
 from .display import LIST_INDENT, color, message
 from .edit_input import EditCancelled, read_text
 from .log_store import LogRow
@@ -90,6 +91,6 @@ def show(db: Connection, command: str, args: str) -> None:
     """
     mode = COMMANDS[command]
     tokens = args.split(" ") if mode == "feedback" else args.split()
-    filters, days = log_store.parse_lookback(tokens)
+    filters, days = parse_lookback(tokens)
     rows = log_store.select_entries(db, mode, filters, days)
     display_entries(rows, paged=mode in ("protocol", "diary"))

@@ -65,7 +65,10 @@ class TasksTest(DatabaseCase):
         self.assertEqual(len(list(storage.tasks(self.db))), 2)
         self.assertEqual(list(storage.tag_counts(self.db)), [("food", 1, 1)])
         for command in ("-p", "-pc", "-pa", "-pat", "-paw", "-pmc"):
-            with self.subTest(command=command), patch("sys.stdout", new_callable=io.StringIO) as out:
+            with (
+                self.subTest(command=command),
+                patch("sys.stdout", new_callable=io.StringIO) as out,
+            ):
                 cli.dispatch(self.db, command)
                 self.assertEqual("@home" in out.getvalue(), command != "-p")
                 self.assertEqual("@work" in out.getvalue(), "c" not in command)
@@ -178,6 +181,41 @@ class TasksTest(DatabaseCase):
             self.db.execute("SELECT text FROM tasks ORDER BY id").fetchall(),
             [("Buy tea",), ("Buy milk",)],
         )
+
+    def test_closed_window(self) -> None:
+        """Filter by local closure date while retaining open tasks in all mode."""
+        storage.add(self.db, parse("Open @work"))
+        for title, age in [("Today", 0), ("Recent", 29), ("Older", 30)]:
+            with self.db:
+                self.db.execute(
+                    """INSERT INTO tasks(text, done, open_time, close_time)
+                       VALUES (?, 1, datetime('now', '-60 days'),
+                           datetime('now', 'localtime', 'start of day', '+12 hours', ?, 'utc'))""",
+                    (title, f"-{age} days"),
+                )
+        for command, args, expected in [
+            ("-sc", "--1", ["Today"]),
+            ("-svcs", "--30", ["Today", "Recent"]),
+            ("-sasv", "--30", ["Today", "Recent", "Open"]),
+            ("-sa", "--30 @work", ["Open"]),
+            ("-sc", "", ["Today", "Recent", "Older"]),
+        ]:
+            with (
+                self.subTest(command=command),
+                patch("sys.stdout", new_callable=io.StringIO) as out,
+            ):
+                display.show(self.db, command, args)
+                self.assertEqual(
+                    [
+                        line.partition("] ")[2].split()[0]
+                        for line in out.getvalue().splitlines()
+                        if line.strip()
+                    ],
+                    expected,
+                )
+        for command, args in [("-s", "--7"), ("-sa", "--0"), ("-sc", "--7 --30")]:
+            with self.assertRaises(ValueError):
+                display.show(self.db, command, args)
 
     def test_unknown_commands(self) -> None:
         """Keep invalid commands out of the todo list."""

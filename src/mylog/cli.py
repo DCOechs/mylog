@@ -11,7 +11,7 @@ from prompt_toolkit.history import History, InMemoryHistory
 from prompt_toolkit.shortcuts import clear
 from sqlcipher3 import Connection
 
-from . import log_views, logs, markdown_export, storage
+from . import feedback, log_views, logs, markdown_export, storage
 from .database import UnlockError
 from .display import (
     color,
@@ -225,6 +225,7 @@ def show_help() -> None:
         ("-del TITLE", "Permanently delete an open or closed todo"),
         ("-e TITLE", "Edit a todo"),
         ("-ed YYYY-MM-DD TITLE", "Set a due date"),
+        ("-feedback", "Manage feedback recipients and reminder intervals"),
         ("-idea", "Write a diary entry tagged #idea"),
         ("-log MODE", "Record feedback, protocol, diary or achievement"),
         ("-vf NAME [--N]", "View feedback"),
@@ -236,7 +237,7 @@ def show_help() -> None:
         ("-help", "Show this list"),
         ("-q", "Quit"),
     )
-    print("  --N limits log views to the last N local calendar days, including today.")
+    print("  --N limits log entries and closed todos (-sc, -sa) to N days including today.")
     print("\nEnter a todo, optionally with @project #tag !1 !!YYYY-MM-DD.\n")
     for command, description in commands:
         print("    " + color(f"{command:<22}", Fore.CYAN) + description)
@@ -264,6 +265,8 @@ def dispatch(db: Connection, line: str) -> None:
         show_help()
     elif line == "-clear":
         clear()
+    elif line == "-feedback":
+        feedback.configure(db)
     elif line == "-idea":
         logs.record_diary(db, idea=True)
         message(color("Saved", Fore.GREEN), "idea")
@@ -315,6 +318,7 @@ def run(db: Connection) -> None:
     db : Connection
         Open database connection.
     """
+    feedback.update_reminders(db)
     history = InMemoryHistory()
     show(db, "-sv", "")
     while True:

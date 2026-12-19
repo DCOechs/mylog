@@ -9,7 +9,8 @@ from tempfile import NamedTemporaryFile
 
 from sqlcipher3 import Connection
 
-from .log_store import LogRow, parse_lookback, select_entries
+from .dates import parse_lookback
+from .log_store import LogRow, select_entries
 
 MONTHS = (
     "Januar",

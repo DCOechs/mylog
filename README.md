@@ -54,6 +54,11 @@ For example, `-ss` sorts open titles. Both `-savs` and `-ssva` show all
 todos with metadata, sorted by deadline and priority within each group.
 Every combination accepts filters, such as `-svcs @home #shopping` or `-sa !2`.
 
+With `c` or `a`, add `--N` to limit closed todos by their local closing date.
+`-sc --30` shows todos closed today or in the previous 29 days.
+`-sav @work --7` shows all open work todos plus those closed in the last
+seven days. Omit the day count to include all closing dates.
+
 ## Due dates
 
 Add a date with `Buy tea @home !2 !!2026-12-24`. To set or replace the date
@@ -145,6 +150,26 @@ Diary text retains its mentions. Priorities and deadlines have no special
 meaning in logs. New projects and tags are shared with todos, but log entries
 do not count toward todo totals. Logs are timestamped in UTC and stored
 in the same encrypted local database.
+
+## Feedback reminders
+
+Run `-feedback` to list recipients and their intervals. Add one name per
+prompt, then press Enter on a blank line to review everyone. For each
+recipient, enter a number of days, press Enter to keep the current value,
+or enter `0` to disable reminders (the default). Esc discards the whole edit.
+
+On startup, mylog checks local calendar days. With an interval of `1`,
+feedback must have been logged today. With `2`, yesterday also counts.
+On the first day feedback is due or any day after, mylog creates or reopens
+`Feedback for Ada #feedback` at priority 0. The due date is the last feedback
+date plus the interval. For example, feedback on December 1 with a 7-day
+interval is due December 8 and one day overdue on December 9. Without prior
+feedback, the first reminder date is the due date. Restarting mylog leaves
+the deadline and priority unchanged. Use `-sv #feedback` to see overdue time.
+
+Saving feedback with `-log feedback` deletes the recipient's matching
+`#feedback` todo, open or closed. Disabling reminders stops future checks
+and leaves existing todos in place.
 
 ## Viewing logs
 

@@ -12,7 +12,7 @@ from prompt_toolkit.utils import get_cwidth
 from sqlcipher3 import Connection
 
 from . import storage
-from .dates import summary_cutoff, time_parts
+from .dates import parse_lookback, summary_cutoff, time_parts
 from .task import Task, parse
 
 LIST_INDENT = "    "
@@ -288,10 +288,21 @@ def show(db: Connection, command: str, args: str) -> None:
         Optional space-separated filters.
     """
     mode = ListMode.from_command(command)
-    filters = parse(args)
+    tokens, days = parse_lookback(args.split())
+    if days is not None and mode.done is False:
+        raise ValueError("Use --N with -sc or -sa to filter by closing date.")
+    filters = parse(" ".join(tokens))
     if filters.text:
         raise ValueError("Filter with @project, #tag or !priority.")
     tasks = [task for _, task in storage.tasks(db, filters, done=mode.done)]
+    if days is not None:
+        today = date.today()
+        tasks = [
+            task
+            for task in tasks
+            if not task.done
+            or (task.closed_on and 0 <= (today - date.fromisoformat(task.closed_on)).days < days)
+        ]
     if not tasks:
         message("No matching todos." if args else "No todos to show.")
         return

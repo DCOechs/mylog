@@ -1,9 +1,26 @@
 """Calendar calculations for deadlines, completion times and summaries."""
 
+import re
 from calendar import monthrange
 from datetime import date, timedelta
 
 from .task import Task
+
+
+def parse_lookback(tokens: list[str]) -> tuple[list[str], int | None]:
+    """Separate an optional --N calendar-day window from filters."""
+    days = None
+    filters = []
+    for arg in tokens:
+        if arg.startswith("--"):
+            if days is not None or not re.fullmatch(r"--[0-9]+", arg):
+                raise ValueError("Provide one lookback in days, e.g. --7.")
+            days = int(arg[2:])
+            if days == 0:
+                raise ValueError("Use a positive number of days.")
+        else:
+            filters.append(arg)
+    return filters, days
 
 
 def calendar_interval(start: date, end: date) -> tuple[int, int, int]:

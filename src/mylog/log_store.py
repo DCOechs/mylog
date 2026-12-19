@@ -27,7 +27,12 @@ def recipients(db: Connection) -> list[str]:
     return [
         name
         for (name,) in db.execute(
-            "SELECT DISTINCT recipient FROM feedback ORDER BY recipient COLLATE NOCASE"
+            """
+            SELECT recipient FROM feedback_settings
+            UNION
+            SELECT recipient FROM feedback
+            ORDER BY recipient COLLATE NOCASE
+            """
         )
     ]
 
@@ -81,8 +86,13 @@ def save_achievement(db: Connection, text: str) -> None:
             db.execute("INSERT INTO achievement_tags VALUES (?, ?)", (entry, tag_id(db, name)))
 
 
+def reminder_title(recipient: str) -> str:
+    """Return the todo title shared by reminder creation and cleanup."""
+    return f"Feedback for {recipient}"
+
+
 def save_feedback(db: Connection, recipient: str, text: str) -> None:
-    """Record one feedback entry for a named recipient.
+    """Save feedback and remove the matching open or closed reminder atomically.
 
     Parameters
     ----------
@@ -95,6 +105,15 @@ def save_feedback(db: Connection, recipient: str, text: str) -> None:
     """
     with db:
         db.execute("INSERT INTO feedback(recipient, text) VALUES (?, ?)", (recipient, text))
+        db.execute(
+            """
+            DELETE FROM tasks WHERE text = ? COLLATE NOCASE AND id IN (
+                SELECT task_id FROM task_tags JOIN tags ON tags.id = task_tags.tag_id
+                WHERE tags.name = 'feedback'
+            )
+            """,
+            (reminder_title(recipient),),
+        )
 
 
 def save_protocol(db: Connection, project: str | None, text: str) -> None:
@@ -224,22 +243,6 @@ def diary_entries(db: Connection, filters: Sequence[str]) -> Iterator[LogRow]:
     """,
         values,
     )
-
-
-def parse_lookback(tokens: list[str]) -> tuple[list[str], int | None]:
-    """Separate an optional --N calendar-day window from log filters."""
-    days = None
-    filters = []
-    for arg in tokens:
-        if arg.startswith("--"):
-            if days is not None or not re.fullmatch(r"--[0-9]+", arg):
-                raise ValueError("Provide one lookback in days, e.g. --7.")
-            days = int(arg[2:])
-            if days == 0:
-                raise ValueError("Use a positive number of days.")
-        else:
-            filters.append(arg)
-    return filters, days
 
 
 def select_entries(

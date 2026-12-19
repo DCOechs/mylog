@@ -111,6 +111,12 @@ def _create_log_tables(db: Connection) -> None:
         )
     """)
     db.execute("""
+        CREATE TABLE IF NOT EXISTS feedback_settings (
+            recipient TEXT PRIMARY KEY COLLATE NOCASE,
+            days INTEGER NOT NULL DEFAULT 0 CHECK(days >= 0)
+        )
+    """)
+    db.execute("""
         CREATE TABLE IF NOT EXISTS protocols (
             id INTEGER PRIMARY KEY, project_id INTEGER REFERENCES projects(id),
             text TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
