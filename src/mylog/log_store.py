@@ -32,7 +32,7 @@ def recipients(db: Connection) -> list[str]:
     ]
 
 
-def save_diary(db: Connection, text: str) -> None:
+def save_diary(db: Connection, text: str, *, idea: bool = False) -> None:
     """Save the original entry and link each distinct project and tag.
 
     Parameters
@@ -41,8 +41,13 @@ def save_diary(db: Connection, text: str) -> None:
         Open database connection.
     text : str
         Diary text with inline mentions.
+    idea : bool
+        Append #idea unless the entry already contains that tag.
     """
     mentions = re.findall(r"(?<![\w@#])([@#])([\w-]+)", text.casefold())
+    if idea and ("#", "idea") not in mentions:
+        text += " #idea"
+        mentions.append(("#", "idea"))
     with db:
         entry = db.execute("INSERT INTO diary(text) VALUES (?)", (text,)).lastrowid
         for marker, name in dict.fromkeys(mentions):

@@ -47,6 +47,20 @@ class LogTests(DatabaseCase):
         )
         self.assertFalse(self.rows("SELECT * FROM tasks"))
 
+    def test_idea(self) -> None:
+        """Tag ideas once, preserve other mentions and discard empty drafts."""
+        with patch.object(logs, "read_text", side_effect=["Try @home #fun", "An #Idea", ""]):
+            cli.dispatch(self.db, "-idea")
+            cli.dispatch(self.db, "-idea")
+            with self.assertRaises(EditCancelled):
+                cli.dispatch(self.db, "-idea")
+        self.assertEqual(
+            self.rows("SELECT text FROM diary ORDER BY id"),
+            [("Try @home #fun #idea",), ("An #Idea",)],
+        )
+        rows = log_store.diary_entries(self.db, ["#idea", "@home", "#fun"])
+        self.assertEqual([text for _, text in rows], ["Try @home #fun #idea"])
+
     def test_achievement(self) -> None:
         """Extract only trailing tags from an achievement."""
         self.record("achievement", "Got #1 in the race #sport #fun #Sport")

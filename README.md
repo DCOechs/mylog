@@ -135,6 +135,7 @@ log prompt to discard the draft. Saving or cancelling returns to todo input.
 
 | Command | Entry |
 | --- | --- |
+| `-idea` | Write a diary entry with `#idea` added automatically. View ideas with `-vd #idea`. |
 | `-log diary` | Write one line. Mentions such as `@home` and `#weekend` anywhere in the text link the entire entry to those projects and tags. |
 | `-log achievement` | Write one line, optionally ending with tags such as `#study #exam`. |
 | `-log feedback` | Enter a recipient, then one line of feedback. Tab suggests previously saved recipients. |

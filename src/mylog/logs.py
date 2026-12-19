@@ -47,6 +47,12 @@ def read_entry(
     return text if protocol else text.strip()
 
 
+def record_diary(db: Connection, *, idea: bool = False) -> None:
+    """Prompt for a diary entry and optionally append the idea tag."""
+    text = read_entry("Diary> ", MetadataCompleter(db, ("@", "#")))
+    log_store.save_diary(db, text, idea=idea)
+
+
 def record(db: Connection, mode: str) -> None:
     """Collect and save one complete log entry.
 
@@ -60,8 +66,7 @@ def record(db: Connection, mode: str) -> None:
     if mode not in MODES:
         raise ValueError("Choose -log " + ", ".join(MODES) + ".")
     if mode == "diary":
-        text = read_entry("Diary> ", MetadataCompleter(db, ("@", "#")))
-        log_store.save_diary(db, text)
+        record_diary(db)
     elif mode == "achievement":
         text = read_entry("Achievement> ", MetadataCompleter(db, ("#",)))
         log_store.save_achievement(db, text)

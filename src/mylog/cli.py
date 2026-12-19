@@ -225,6 +225,7 @@ def show_help() -> None:
         ("-del TITLE", "Permanently delete an open or closed todo"),
         ("-e TITLE", "Edit a todo"),
         ("-ed YYYY-MM-DD TITLE", "Set a due date"),
+        ("-idea", "Write a diary entry tagged #idea"),
         ("-log MODE", "Record feedback, protocol, diary or achievement"),
         ("-vf NAME [--N]", "View feedback"),
         ("-va [--N]", "View achievements"),
@@ -263,6 +264,9 @@ def dispatch(db: Connection, line: str) -> None:
         show_help()
     elif line == "-clear":
         clear()
+    elif line == "-idea":
+        logs.record_diary(db, idea=True)
+        message(color("Saved", Fore.GREEN), "idea")
     elif command == "-log":
         logs.record(db, args.casefold())
         message(color("Saved", Fore.GREEN), args)
