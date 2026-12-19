@@ -357,6 +357,8 @@ def show_counts(db: Connection, command: str) -> None:
         Command including any flags.
     """
     flags = command[2:]
+    open_only = "o" in flags
+    flags = flags.replace("o", "")
     if command.startswith("-p"):
         if "a" in flags and "c" in flags:
             raise ValueError("Choose either a (all) or c (closed), not both.")
@@ -369,6 +371,15 @@ def show_counts(db: Connection, command: str) -> None:
         cutoff = summary_cutoff(flags, date.today())
         rows = list(storage.tag_counts(db, cutoff))
         marker, style = "#", tag_color
+    if open_only:
+        rows = [row for row in rows if row[1] > 0]
+        if not rows:
+            message(
+                "No matching projects with open todos."
+                if marker == "@"
+                else "No matching tags with open todos."
+            )
+            return
     if not rows:
         message("No closed projects." if marker == "@" else "No tags.")
         return

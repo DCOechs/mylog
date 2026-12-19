@@ -441,6 +441,30 @@ class TasksTest(DatabaseCase):
             rows = db.execute("SELECT priority FROM tasks ORDER BY id")
             self.assertEqual([row[0] for row in rows], [0, 3, 2, 1])
 
+    def test_open_summary_groups(self) -> None:
+        """Filter groups after applying the deadline cutoff and keep full counts."""
+        storage.add(self.db, parse("First @home #food"))
+        storage.add(self.db, parse("Second @home #food"))
+        storage.add(self.db, parse("Third @work #done"))
+        storage.close_task(self.db, 2)
+        storage.close_task(self.db, 3)
+        for command, shown, hidden in [("-po", "@home", "@work"), ("-to", "#food", "#done")]:
+            with patch("sys.stdout", new_callable=io.StringIO) as out:
+                cli.dispatch(self.db, command)
+                self.assertIn(shown, out.getvalue())
+                self.assertIn("1 / 2", out.getvalue())
+                self.assertNotIn(hidden, out.getvalue())
+                self.assertNotIn("@none", out.getvalue())
+        storage.close_project(self.db, "home")
+        for command in ("-pao", "-poc"):
+            with patch("sys.stdout", new_callable=io.StringIO) as out:
+                cli.dispatch(self.db, command)
+                self.assertIn("@home", out.getvalue())
+        for command in ("-po", "-paot", "-two"):
+            with patch("sys.stdout", new_callable=io.StringIO) as out:
+                cli.dispatch(self.db, command)
+                self.assertIn("No matching", out.getvalue())
+
     def test_summary_periods(self) -> None:
         """Apply the same deadline cutoff to both counts."""
         clock = self.enterContext(patch.object(display, "date", wraps=date))

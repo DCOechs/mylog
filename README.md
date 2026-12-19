@@ -84,6 +84,11 @@ Rows with zero total todos appear in gray. The `@none` label turns yellow
 when any todos lack a project. Use `-s @none` to list them or `-sa @none`
 to include closed todos. The name `@none` is reserved for unassigned todos.
 
+Add `o` to show only groups with at least one open todo. Use `-po` for
+open projects, `-pao` for all project statuses or `-to` for tags. With a
+period, only open todos due by the cutoff qualify. For example, `-tow`
+shows tags with open todos due by Sunday. Counts still include closed todos.
+
 | Due through | Projects | Tags |
 | --- | --- | --- |
 | Today | `-pt` | `-tt` |

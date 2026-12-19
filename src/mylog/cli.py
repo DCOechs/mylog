@@ -219,6 +219,7 @@ def show_help() -> None:
     commands = (
         ("-s [filters]", "Show todos. Append a/c for all/closed, s sort, v verbose"),
         ("-p / -t", "Projects / tags. Append t, w or m for today, week or month"),
+        ("-po / -to", "Only groups with open todos. Combine o with other flags"),
         ("-pa / -pc", "Show all / closed projects. Combine with t, w or m"),
         ("-c @project", "Close a project and leave its todos unchanged"),
         ("-c TITLE", "Close a todo"),
