@@ -1,6 +1,6 @@
 """Markdown export tests."""
 
-from doeclog import log_store, markdown_export
+from mylog import log_store, markdown_export
 from tests.support import DatabaseCase
 
 

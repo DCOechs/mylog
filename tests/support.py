@@ -11,7 +11,7 @@ from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
-from doeclog import storage
+from mylog import storage
 
 
 class DatabaseCase(unittest.TestCase):
@@ -21,7 +21,7 @@ class DatabaseCase(unittest.TestCase):
         """Prepare isolated test state."""
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(Path, "home", return_value=self.home))
-        self.enterContext(patch("doeclog.database.getpass", return_value="test password"))
+        self.enterContext(patch("mylog.database.getpass", return_value="test password"))
         with patch("builtins.print"):
             self.db = storage.connect()
         self.addCleanup(self.db.close)

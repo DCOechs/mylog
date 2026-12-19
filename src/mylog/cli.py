@@ -56,7 +56,7 @@ def select_task(db: Connection, args: str) -> tuple[int, Task]:
     Parameters
     ----------
     db : Connection
-        Open Doeclog database.
+        Open mylog database.
     args : str
         Title, optionally followed by filters.
 
@@ -245,7 +245,7 @@ def dispatch(db: Connection, line: str) -> None:
     Parameters
     ----------
     db : Connection
-        Open Doeclog database.
+        Open mylog database.
     line : str
         Nonempty input from the main prompt, excluding the quit command.
 

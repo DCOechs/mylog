@@ -1,4 +1,4 @@
-"""Run Doeclog as a Python module."""
+"""Run mylog as a Python module."""
 
 from .cli import main
 

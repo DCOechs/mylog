@@ -124,7 +124,7 @@ def export(
     Parameters
     ----------
     db : Connection
-        Open Doeclog database.
+        Open mylog database.
     line : str
         Arguments following the export command.
     confirm_replace : callable, optional

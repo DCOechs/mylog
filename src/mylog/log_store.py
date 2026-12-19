@@ -226,7 +226,7 @@ def select_entries(db: Connection, mode: str, args: list[str]) -> Iterator[LogRo
     Parameters
     ----------
     db : Connection
-        Open Doeclog database.
+        Open mylog database.
     mode : str
         Log category.
     args : list of str

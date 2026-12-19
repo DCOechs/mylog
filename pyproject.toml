@@ -1,5 +1,5 @@
 [project]
-name = "90-doeclog"
+name = "mylog"
 version = "0.1.0"
 description = "A minimal terminal todo list"
 readme = "README.md"
@@ -15,14 +15,14 @@ dependencies = [
 ]
 
 [project.scripts]
-todo = "doeclog.cli:main"
+mylog = "mylog.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "doeclog"
+module-name = "mylog"
 
 [tool.ruff]
 line-length = 100

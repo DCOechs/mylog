@@ -3,9 +3,9 @@
 from prompt_toolkit.completion import CompleteEvent
 from prompt_toolkit.document import Document
 
-from doeclog import log_store, logs, markdown_export, storage
-from doeclog.edit_input import MainCompleter
-from doeclog.task import parse
+from mylog import log_store, logs, markdown_export, storage
+from mylog.edit_input import MainCompleter
+from mylog.task import parse
 from tests.support import DatabaseCase
 
 

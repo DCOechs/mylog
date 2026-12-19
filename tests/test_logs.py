@@ -2,8 +2,8 @@
 
 from unittest.mock import patch
 
-from doeclog import cli, log_store, logs, storage
-from doeclog.edit_input import EditCancelled, prompt_text
+from mylog import cli, log_store, logs, storage
+from mylog.edit_input import EditCancelled, prompt_text
 from tests.support import DatabaseCase, keyboard_input
 
 

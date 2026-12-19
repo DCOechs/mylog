@@ -39,7 +39,7 @@ def tasks(
     Parameters
     ----------
     db : Connection
-        Open Doeclog database.
+        Open mylog database.
     filters : Task, optional
         All supplied metadata must match.
     done : bool or None

@@ -5,8 +5,8 @@ import sqlite3
 from datetime import date
 from unittest.mock import patch
 
-from doeclog import cli, display, schema, storage
-from doeclog.task import parse
+from mylog import cli, display, schema, storage
+from mylog.task import parse
 from tests.support import DatabaseCase
 
 

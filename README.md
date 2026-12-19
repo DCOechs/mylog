@@ -1,6 +1,6 @@
-# Doeclog
+# mylog
 
-Start the interactive prompt with `uv run todo` or `uv run python -m doeclog`.
+Start the interactive prompt with `uv run mylog` or `uv run python -m mylog`.
 Uses Python 3.14 and prompt_toolkit. Press Tab for a completion popup at the cursor.
 Use Tab or Shift+Tab to cycle through suggestions without printing a list.
 
@@ -27,7 +27,7 @@ Close older sessions before upgrading. At first launch, enter and confirm
 a strong, unique passphrase in the terminal. Store it in your password
 manager. There is no password reset or recovery key.
 
-Doeclog encrypts the local SQLite database with SQLCipher. Existing data
+mylog encrypts the local SQLite database with SQLCipher. Existing data
 stays unencrypted until setup succeeds. The app checks the encrypted copy
 before replacing the original and asks for the password at every launch.
 Quit with `-q` when you finish to close the unlocked session.

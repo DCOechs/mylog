@@ -1,1 +1,1 @@
-"""Doeclog regression tests."""
+"""mylog regression tests."""

@@ -281,7 +281,7 @@ def show(db: Connection, command: str, args: str) -> None:
     Parameters
     ----------
     db : Connection
-        Open Doeclog database.
+        Open mylog database.
     command : str
         List command including flags, for example ``-savs``.
     args : str

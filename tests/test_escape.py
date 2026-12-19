@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 from sqlcipher3 import Connection
 
-from doeclog.edit_input import EditCancelled, read_field
+from mylog.edit_input import EditCancelled, read_field
 from tests.support import keyboard_input
 
 

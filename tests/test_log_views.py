@@ -4,7 +4,7 @@ import io
 import os
 from unittest.mock import patch
 
-from doeclog import log_store, log_views
+from mylog import log_store, log_views
 from tests.support import DatabaseCase
 
 

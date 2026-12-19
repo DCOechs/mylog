@@ -1,4 +1,4 @@
-"""SQLCipher DB-API surface used by Doeclog's SQLite queries."""
+"""SQLCipher DB-API surface used by mylog's SQLite queries."""
 
 from collections.abc import Iterator, Mapping, Sequence
 from types import TracebackType

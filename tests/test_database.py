@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from doeclog import database, storage
+from mylog import database, storage
 
 
 class DatabaseTests(unittest.TestCase):
