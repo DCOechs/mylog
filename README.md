@@ -146,6 +146,10 @@ in the same encrypted local database.
 
 ## Viewing logs
 
+Add `--N` to any log view to see the last N local calendar days, including
+today. For example, use `-vp @work --30`, `-vd #food --7`, `-va --1` or
+`-vf Ada Lovelace --30`. Omit the number for all dates.
+
 All views show newest entries first, using local dates. Feedback and
 achievements wrap long lines under the text column.
 

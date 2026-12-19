@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterator, Sequence
+from datetime import date
 
 from sqlcipher3 import Connection
 
@@ -220,7 +221,25 @@ def diary_entries(db: Connection, filters: Sequence[str]) -> Iterator[LogRow]:
     )
 
 
-def select_entries(db: Connection, mode: str, args: list[str]) -> Iterator[LogRow]:
+def parse_lookback(tokens: list[str]) -> tuple[list[str], int | None]:
+    """Separate an optional --N calendar-day window from log filters."""
+    days = None
+    filters = []
+    for arg in tokens:
+        if arg.startswith("--"):
+            if days is not None or not re.fullmatch(r"--[0-9]+", arg):
+                raise ValueError("Provide one lookback in days, e.g. --7.")
+            days = int(arg[2:])
+            if days == 0:
+                raise ValueError("Use a positive number of days.")
+        else:
+            filters.append(arg)
+    return filters, days
+
+
+def select_entries(
+    db: Connection, mode: str, args: list[str], days: int | None = None
+) -> Iterator[LogRow]:
     """Select the same newest-first rows for viewing and exporting.
 
     Parameters
@@ -231,12 +250,23 @@ def select_entries(db: Connection, mode: str, args: list[str]) -> Iterator[LogRo
         Log category.
     args : list of str
         Recipient, project or diary filters, depending on the category.
+    days : int or None
+        Number of local calendar days to include, counting today.
 
     Returns
     -------
     Iterator[LogRow]
         Local date or timestamp and entry text.
     """
+    rows = _entries_for_mode(db, mode, args)
+    if days is None:
+        return rows
+    today = date.today()
+    return (row for row in rows if 0 <= (today - date.fromisoformat(row[0][:10])).days < days)
+
+
+def _entries_for_mode(db: Connection, mode: str, args: list[str]) -> Iterator[LogRow]:
+    """Validate category filters and return the matching entries."""
     if mode == "diary":
         if any(not re.fullmatch(r"[@#][\w-]+", arg) for arg in args):
             raise ValueError("Filter diary entries with @project or #tag.")

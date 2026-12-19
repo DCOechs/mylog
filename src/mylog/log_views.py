@@ -89,6 +89,7 @@ def show(db: Connection, command: str, args: str) -> None:
         Arguments after the command.
     """
     mode = COMMANDS[command]
-    filters = [args] if mode == "feedback" else args.split()
-    rows = log_store.select_entries(db, mode, filters)
+    tokens = args.split(" ") if mode == "feedback" else args.split()
+    filters, days = log_store.parse_lookback(tokens)
+    rows = log_store.select_entries(db, mode, filters, days)
     display_entries(rows, paged=mode in ("protocol", "diary"))

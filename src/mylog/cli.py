@@ -226,15 +226,16 @@ def show_help() -> None:
         ("-e TITLE", "Edit a todo"),
         ("-ed YYYY-MM-DD TITLE", "Set a due date"),
         ("-log MODE", "Record feedback, protocol, diary or achievement"),
-        ("-vf NAME", "View feedback"),
-        ("-va", "View achievements"),
-        ("-vp @project", "Browse protocols"),
-        ("-vd [filters]", "Browse diary entries"),
+        ("-vf NAME [--N]", "View feedback"),
+        ("-va [--N]", "View achievements"),
+        ("-vp @project [--N]", "Browse protocols"),
+        ("-vd [filters] [--N]", "Browse diary entries"),
         ("-export MODE", "Export Markdown to your home directory"),
         ("-clear", "Clear the terminal screen"),
         ("-help", "Show this list"),
         ("-q", "Quit"),
     )
+    print("  --N limits log views to the last N local calendar days, including today.")
     print("\nEnter a todo, optionally with @project #tag !1 !!YYYY-MM-DD.\n")
     for command, description in commands:
         print("    " + color(f"{command:<22}", Fore.CYAN) + description)

@@ -3,14 +3,13 @@
 import re
 import shlex
 from collections.abc import Callable, Iterable, Sequence
-from datetime import date
 from itertools import groupby
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from sqlcipher3 import Connection
 
-from .log_store import LogRow, select_entries
+from .log_store import LogRow, parse_lookback, select_entries
 
 MONTHS = (
     "Januar",
@@ -76,17 +75,7 @@ def parse_args(line: str) -> tuple[str, list[str], int | None]:
     if not tokens:
         raise ValueError("Use -export MODE [filters].")
     mode = tokens.pop(0).casefold()
-    days = None
-    filters = []
-    for arg in tokens:
-        if arg.startswith("--"):
-            if days is not None or not re.fullmatch(r"--[0-9]+", arg):
-                raise ValueError("Provide one lookback in days, e.g. --7.")
-            days = int(arg[2:])
-            if days == 0:
-                raise ValueError("Use a positive number of days.")
-        else:
-            filters.append(arg)
+    filters, days = parse_lookback(tokens)
     return mode, filters, days
 
 
@@ -136,11 +125,7 @@ def export(
         Output path and number of exported entries.
     """
     mode, filters, days = parse_args(line)
-    rows = select_entries(db, mode, filters)
-    if days is not None:
-        today = date.today()
-        rows = (row for row in rows if 0 <= (today - date.fromisoformat(row[0][:10])).days < days)
-    entries = list(rows)
+    entries = list(select_entries(db, mode, filters, days))
     if not entries:
         raise ValueError("No matching entries to export.")
     content = render(mode, entries)

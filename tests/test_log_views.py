@@ -72,3 +72,34 @@ class LogViewTests(DatabaseCase):
             with self.assertRaises(ValueError):
                 self.view(command, args)
         self.assertIn("No matching entries", self.view("-vd"))
+
+    def test_calendar_window(self) -> None:
+        """Include day 29 and exclude day 30 across all four views."""
+        for age, text in [(30, "Outside"), (29, "Inside")]:
+            log_store.save_feedback(self.db, "Ada Lovelace", text)
+            log_store.save_protocol(self.db, "work", text)
+            log_store.save_achievement(self.db, text)
+            log_store.save_diary(self.db, text + " @work #fun")
+            for table in ("feedback", "protocols", "achievements", "diary"):
+                self.db.execute(
+                    f"""UPDATE {table} SET created_at =
+                        datetime('now', 'localtime', 'start of day', '+12 hours', ?, 'utc')
+                        WHERE text LIKE ?""",
+                    (f"-{age} days", text + "%"),
+                )
+        for command, args in [
+            ("-vf", "Ada Lovelace --30"),
+            ("-vp", "@work --30"),
+            ("-va", "--30"),
+            ("-vd", "@work #fun --30"),
+        ]:
+            with self.subTest(command=command), patch.object(log_views, "advance", return_value=True):
+                output = self.view(command, args)
+                self.assertIn("Inside", output)
+                self.assertNotIn("Outside", output)
+
+    def test_invalid_windows(self) -> None:
+        """Reject zero, malformed and repeated day counts."""
+        for args in ("--0", "--abc", "--7 --30"):
+            with self.assertRaises(ValueError):
+                self.view("-vd", args)
