@@ -11,7 +11,7 @@ from prompt_toolkit.history import History, InMemoryHistory
 from prompt_toolkit.shortcuts import clear
 from sqlcipher3 import Connection
 
-from . import feedback, log_views, logs, markdown_export, storage
+from . import activity, feedback, log_views, logs, markdown_export, storage
 from .database import UnlockError
 from .display import (
     color,
@@ -226,6 +226,7 @@ def show_help() -> None:
         ("-del TITLE", "Permanently delete an open or closed todo"),
         ("-e TITLE", "Edit a todo"),
         ("-ed YYYY-MM-DD TITLE", "Set a due date"),
+        ("-a [--N]", "Show all activity or the last N days"),
         ("-feedback", "Manage feedback recipients and reminder intervals"),
         ("-idea", "Write a diary entry tagged #idea"),
         ("-log MODE", "Record feedback, protocol, diary or achievement"),
@@ -266,6 +267,8 @@ def dispatch(db: Connection, line: str) -> None:
         show_help()
     elif line == "-clear":
         clear()
+    elif command == "-a":
+        activity.show(db, args)
     elif line == "-feedback":
         feedback.configure(db)
     elif line == "-idea":

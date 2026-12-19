@@ -176,6 +176,14 @@ Saving feedback with `-log feedback` deletes the recipient's matching
 `#feedback` todo, open or closed. Disabling reminders stops future checks
 and leaves existing todos in place.
 
+## Activity
+
+Use `-a` for all saved activity or `-a --20` for the last 20 local calendar
+days, including today. Events appear newest first with local timestamps.
+Todo openings and closures, diary entries and achievements show short
+previews. Feedback and protocols show only the recipient or project.
+The view uses current records, so deleting a todo removes its events.
+
 ## Viewing logs
 
 Add `--N` to any log view to see the last N local calendar days, including
