@@ -7,6 +7,7 @@ Use Tab or Shift+Tab to cycle through suggestions without printing a list.
 - Type `-help` to see the command list.
 - Type `-clear` to clear the screen and return to the prompt.
 - Type a todo and press Enter to save it.
+  For titles shorter than 8 characters, type `y` or `yes` to confirm. Press Enter to cancel.
 - Type `-s` to list open todos.
 - Type `-e` to edit or `-c` to close, followed by a space and the title.
   Press Tab repeatedly to cycle through matching open todos, then Enter to select.
@@ -137,7 +138,7 @@ log prompt to discard the draft. Saving or cancelling returns to todo input.
 | `-log diary` | Write one line. Mentions such as `@home` and `#weekend` anywhere in the text link the entire entry to those projects and tags. |
 | `-log achievement` | Write one line, optionally ending with tags such as `#study #exam`. |
 | `-log feedback` | Enter a recipient, then one line of feedback. Tab suggests previously saved recipients. |
-| `-log protocol` | Enter a project such as `@home` or `none`. Enter adds a line. Type `\quit` on its own line and press Enter to save. |
+| `-log protocol` | Enter a project such as `@home`, or press Enter for `none`. In the protocol, Enter adds a line. Type `\quit` on its own line and press Enter to save. |
 
 Diary text retains its mentions. Priorities and deadlines have no special
 meaning in logs. New projects and tags are shared with todos, but log entries

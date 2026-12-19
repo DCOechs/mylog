@@ -83,6 +83,14 @@ class LogTests(DatabaseCase):
             [("home", text), (None, "Unassigned")],
         )
 
+    def test_blank_protocol_project(self) -> None:
+        """Accept Enter for an unassigned protocol but still require a body."""
+        with patch.object(logs, "read_text", side_effect=["", "Notes", "", ""]):
+            logs.record(self.db, "protocol")
+            with self.assertRaises(EditCancelled):
+                logs.record(self.db, "protocol")
+        self.assertEqual(self.rows("SELECT project_id, text FROM protocols"), [(None, "Notes")])
+
     def test_protocol_escape(self) -> None:
         """Discard pending protocol input on Escape."""
         with keyboard_input("First\rSecond\x1b"), self.assertRaises(EditCancelled):
@@ -104,6 +112,7 @@ class LogTests(DatabaseCase):
         commands = ["-log diary", "Buy tea", "-log achievement", "Read book", "-q"]
         with (
             patch.object(cli, "read", side_effect=commands),
+            patch.object(cli, "read_text", return_value="y"),
             patch.object(logs, "read_entry", side_effect=["Today", EditCancelled]),
         ):
             cli.main()
@@ -114,7 +123,7 @@ class LogTests(DatabaseCase):
 
     def test_metadata_shared_across_todos_and_logs(self) -> None:
         """Reuse metadata without counting logs as todos."""
-        cli.dispatch(self.db, "Tea @home #food")
+        cli.dispatch(self.db, "Make tea @home #food")
         self.record("diary", "Tea @HOME #food")
         self.record("achievement", "Brewed tea #Food")
         self.record("protocol", "@home", "Notes")

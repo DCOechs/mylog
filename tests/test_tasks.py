@@ -165,10 +165,28 @@ class TasksTest(DatabaseCase):
                 storage.add(self.db, parse("Buy   milk @work #shopping !3"))
         self.assertEqual(len(list(storage.tasks(self.db, done=None))), 1)
 
+    def test_short_todo_confirmation(self) -> None:
+        """Count only title characters and require explicit consent below eight."""
+        with patch.object(cli, "read_text", side_effect=["", "n", "y"]) as answer:
+            for title in ("Tea", "Coffee"):
+                with self.assertRaises(cli.EditCancelled):
+                    cli.dispatch(self.db, title + " @shopping #drinks")
+            cli.dispatch(self.db, "Buy tea @home")
+            cli.dispatch(self.db, "Buy milk")
+            self.assertEqual(answer.call_count, 3)
+        self.assertEqual(
+            self.db.execute("SELECT text FROM tasks ORDER BY id").fetchall(),
+            [("Buy tea",), ("Buy milk",)],
+        )
+
     def test_unknown_commands(self) -> None:
         """Keep invalid commands out of the todo list."""
         lines = ["-sbs", "-oops @home", "-", "-q extra", "Tea", "-q"]
-        with patch.object(cli, "read", side_effect=lines), patch("builtins.print"):
+        with (
+            patch.object(cli, "read", side_effect=lines),
+            patch.object(cli, "read_text", return_value="yes"),
+            patch("builtins.print"),
+        ):
             cli.main()
         self.assertEqual([task.text for _, task in storage.tasks(self.db)], ["Tea"])
 
@@ -251,7 +269,11 @@ class TasksTest(DatabaseCase):
             "-ed 2026-02-29 Buy tea",
             "-q",
         ]
-        with patch.object(cli, "read", side_effect=lines), patch("builtins.print"):
+        with (
+            patch.object(cli, "read", side_effect=lines),
+            patch.object(cli, "read_text", return_value="yes"),
+            patch("builtins.print"),
+        ):
             cli.main()
         task_id, task = cli.select_task(self.db, "Buy tea")
         self.assertEqual(task.due_date, "2026-12-25")

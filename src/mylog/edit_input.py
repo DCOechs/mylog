@@ -8,6 +8,7 @@ from collections.abc import Iterator, Sequence
 from prompt_toolkit import PromptSession
 from prompt_toolkit.completion import CompleteEvent, Completer, Completion
 from prompt_toolkit.document import Document
+from prompt_toolkit.formatted_text import ANSI
 from prompt_toolkit.history import History
 from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent, merge_key_bindings
 from sqlcipher3 import Connection
@@ -224,7 +225,7 @@ def prompt_text(
     # Allow escape sequences such as arrow keys to arrive before cancelling.
     session.app.ttimeoutlen = 0.1
     session.app.timeoutlen = 0.1
-    return session.prompt(prompt)
+    return session.prompt(ANSI(prompt) if "\x1b[" in prompt else prompt)
 
 
 def read_text(

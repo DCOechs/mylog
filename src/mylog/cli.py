@@ -208,7 +208,7 @@ def delete_todo(db: Connection, title: str) -> None:
         raise ValueError("Enter a title or press Tab after -del.")
     task_id = storage.task_id_by_title(db, title)
     if not confirm(f'Permanently delete "{title}"?'):
-        message("Cancelled.")
+        message(color("Cancelled.", Fore.LIGHTBLACK_EX))
         return
     storage.delete_task(db, task_id)
     message(color("Deleted", Fore.GREEN), title)
@@ -296,7 +296,10 @@ def dispatch(db: Connection, line: str) -> None:
     elif command.startswith("-"):
         raise ValueError(f"Unknown or invalid command: {command}")
     else:
-        storage.add(db, parse(line))
+        task = parse(line)
+        if 0 < len(task.text) < 8 and not confirm(f'Add short todo "{task.text}"?'):
+            raise EditCancelled
+        storage.add(db, task)
         message(color("Added", Fore.GREEN), line)
 
 
@@ -318,7 +321,7 @@ def run(db: Connection) -> None:
             if line:
                 dispatch(db, line)
         except EditCancelled:
-            message("Cancelled.")
+            message(color("Cancelled.", Fore.LIGHTBLACK_EX))
         except (ValueError, OSError) as error:
             message(color(str(error), Fore.YELLOW))
 
