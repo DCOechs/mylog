@@ -13,6 +13,14 @@ from tests.support import DatabaseCase
 class TasksTest(DatabaseCase):
     """Exercise todo commands against an isolated database."""
 
+    def test_clear(self) -> None:
+        """Clear the screen without changing saved tasks."""
+        storage.add(self.db, parse("Tea"))
+        with patch.object(cli, "clear") as clear:
+            cli.dispatch(self.db, "-clear")
+        clear.assert_called_once_with()
+        self.assertEqual([task.text for _, task in storage.tasks(self.db, parse(""))], ["Tea"])
+
     def test_filters(self) -> None:
         """Require every supplied filter to match."""
         storage.add(self.db, parse("Milk @Home #food #Food #weekend !2"))

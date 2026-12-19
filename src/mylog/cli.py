@@ -8,6 +8,7 @@ from pathlib import Path
 
 from colorama import Fore
 from prompt_toolkit.history import History, InMemoryHistory
+from prompt_toolkit.shortcuts import clear
 from sqlcipher3 import Connection
 
 from . import log_views, logs, markdown_export, storage
@@ -230,6 +231,7 @@ def show_help() -> None:
         ("-vp @project", "Browse protocols"),
         ("-vd [filters]", "Browse diary entries"),
         ("-export MODE", "Export Markdown to your home directory"),
+        ("-clear", "Clear the terminal screen"),
         ("-help", "Show this list"),
         ("-q", "Quit"),
     )
@@ -258,6 +260,8 @@ def dispatch(db: Connection, line: str) -> None:
     args = args.strip()
     if line == "-help":
         show_help()
+    elif line == "-clear":
+        clear()
     elif command == "-log":
         logs.record(db, args.casefold())
         message(color("Saved", Fore.GREEN), args)

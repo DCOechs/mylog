@@ -131,6 +131,9 @@ class MainCompleter(MetadataCompleter):
             A replacement for the active token.
         """
         command, space, prefix = document.text_before_cursor.partition(" ")
+        if not space and command in ("-cl", "-cle", "-clea"):
+            yield Completion("-clear", start_position=-len(command))
+            return
         if command not in ("-c", "-e", "-ed", "-del", "-log", "-vf", "-vp", "-export"):
             yield from super().get_completions(document, complete_event)
             return

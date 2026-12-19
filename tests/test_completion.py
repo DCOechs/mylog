@@ -26,6 +26,10 @@ class MainCompletionTests(DatabaseCase):
         matches = self.completer.get_completions(Document(line), CompleteEvent())
         return [line[: len(line) + match.start_position] + match.text for match in matches]
 
+    def test_clear(self) -> None:
+        """Complete the screen command after its unambiguous prefix."""
+        self.assertEqual(self.complete("-cl"), ["-clear"])
+
     def test_title_only(self) -> None:
         """Complete only open titles for editing and closing."""
         for command in ("-c", "-e", "-ed 2026-12-24"):

@@ -5,6 +5,7 @@ Uses Python 3.14 and prompt_toolkit. Press Tab for a completion popup at the cur
 Use Tab or Shift+Tab to cycle through suggestions without printing a list.
 
 - Type `-help` to see the command list.
+- Type `-clear` to clear the screen and return to the prompt.
 - Type a todo and press Enter to save it.
 - Type `-s` to list open todos.
 - Type `-e` to edit or `-c` to close, followed by a space and the title.
